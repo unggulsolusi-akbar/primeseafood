@@ -15,12 +15,17 @@ jobs:
         run: bun install
 
       - name: Build Project
-        run: bun run build
+        # Variabel ini hanya hidup selama proses build di GitHub
         env:
-          NODE_ENV: production
+          STRAPI_BASE_URL: ${{ secrets.STRAPI_BASE_URL }}
+          STRAPI_API_TOKEN: ${{ secrets.STRAPI_API_TOKEN }}
+          WEB_BASE_URL: ${{ secrets.WEB_BASE_URL }}
+        run: |
+          bun install
+          bun run build
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
           name: production-dist
-          path: ./dist/ # Seluruh isi folder dist akan dibungkus
+          path: ./dist/ # Hanya folder dist bersih yang diupload
