@@ -1,0 +1,94 @@
+@let([general, insight, blogs] = await Promise.all([
+    strapi('general', (client) => client.single('general').find({
+        ...(locale ? { locale } : {}),
+        populate: {
+            logo: true,
+            social_links: true,
+            nav_links: true,
+            footer_links: {
+                populate: {
+                    links: true
+                }
+            },
+            call_to_actions: true,
+            background: true
+        }
+    })),
+    strapi('insight', (client) => client.single('insight').find({
+        ...(locale ? { locale } : {}),
+    })),
+    strapi(`blog:${slug}`, (client) => client.collection('blogs').find({
+        ...(locale ? { locale } : {}),
+        filters: {
+            slug
+        },
+        populate: {
+            thumbnail: true
+        }
+    })),
+]))
+
+@let(blog = blogs.data[0])
+
+@component('layouts/main', { title: `${blog.title} - ${general.data.brand_name}`, general, locale, currentUrl })
+    @slot('meta')
+        <meta name="description" content="{{ blog.body.replace(/<[^>]*>/g, '').trim().slice(0, 250) }}">
+        <meta name="author" content="{{ general.data.brand_name }}">
+        <meta name="robots" content="index, follow, max-image-preview:large">
+
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="{{ blog.title }}">
+        <meta property="og:description" content="{{ blog.body.replace(/<[^>]*>/g, '').trim().slice(0, 250) }}">
+        <meta property="og:url" content="{{ currentUrl }}">
+        <meta property="og:site_name" content="{{ general.data.brand_name }}">
+        <meta property="og:image" content="{{ strapiMakeUrl(blog.thumbnail.url) }}">
+
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="{{ blog.title }}">
+        <meta name="twitter:description" content="{{ blog.body.replace(/<[^>]*>/g, '').trim().slice(0, 250) }}">
+        <meta name="twitter:image" content="{{ strapiMakeUrl(blog.thumbnail.url) }}">
+    @end
+    @slot("main")
+    <div
+        class="bg-linear-to-b from-primary-800 to-primary-600 relative wrapper min-h-18 border-b-2 border-primary-800 overflow-hidden"
+    >
+        <img
+            alt="Section Heading"
+            title="Section Heading"
+            src="{{ strapiMakeUrl(general.data.background.url) }}"
+            class="w-full h-full absolute bottom-0 left-0 object-cover object-bottom mix-blend-color-burn opacity-10"
+        />
+        <img
+            alt="{{ general.data.brand_name }}"
+            title="{{ general.data.brand_name }}"
+            src="{{ strapiMakeUrl(general.data.logo.url) }}"
+            class="w-56 h-56 lg:w-82 lg:h-82 brightness-0 opacity-10 absolute bottom-0 left-0 transform translate-y-1/4 -translate-x-1/4"
+        />
+    </div>
+
+    <div class="bg-gray-200 wrapper py-0! lg:py-16! relative px-0! lg:px-48!">
+        <div
+            class="inner relative bg-white rounded-none lg:rounded-xl overflow-hidden shadow-lg border-none lg:border-4 border-white"
+        >
+            <div class="aspect-video">
+                <img alt="{{ blog.title }}" title="{{ blog.title }}" src="{{ strapiMakeUrl(blog.thumbnail.url) }}" class="w-full h-full object-cover" />
+            </div>
+
+            <div class="p-5 lg:p-8">
+                <div class="flex justify-start items-center mb-3 font-label text-sm lg:text-base space-x-2">
+                    <span class="font-bold text-compliment-500">{{ blog.category }}</span>
+                    <span>●</span>
+                    <span class="text-sm">{{ moment(blog.publishedAt).format('DD MMM YYYY HH:mm') }}</span>
+                </div>
+                <h1 class="font-heading text-primary-800 font-bold text-xl lg:text-2xl">
+                    {{ blog.title }}
+                </h1>
+            </div>
+
+            <div class="prose px-5 lg:px-8 pb-8 max-w-full">
+                {{{ blog.body }}}
+            </div>
+        </div>
+    </div>
+    @end
+@end

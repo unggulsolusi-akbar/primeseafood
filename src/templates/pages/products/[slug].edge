@@ -1,0 +1,6 @@
+@!component('layouts/products', {
+    activeTab: context.params.slug,
+    currentUrl: context.url,
+    q: context.query.q || '',
+    sort: context.query.sort === 'desc' ? 'desc' : 'asc'
+})

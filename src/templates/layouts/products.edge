@@ -1,0 +1,158 @@
+@let([general, productPage, products] = await Promise.all([
+    strapi('general', (client) => client.single('general').find({
+        ...(locale ? { locale } : {}),
+        populate: {
+            logo: true,
+            social_links: true,
+            nav_links: true,
+            footer_links: {
+                populate: {
+                    links: true
+                }
+            },
+            call_to_actions: true,
+            background: true
+        }
+    })),
+    strapi('product-page', (client) => client.single('product-page').find({
+        ...(locale ? { locale } : {}),
+    })),
+    strapi(`products:${q}:${sort}`, (client) => client.collection('products').find({
+        ...(locale ? { locale } : {}),
+        populate: {
+            images: true
+        },
+        ...(q ? {
+            filters: {
+                name: {
+                    $containsi: q
+                }
+            }
+        } : {}),
+        sort: [`name:${sort}`]
+    })),
+]))
+
+@let(tabs = [
+    {
+        id: '',
+        name: 'Live & Fresh Fish',
+        label: 'Live & Fresh Fish',
+        url: '/products'
+    },
+    {
+        id: 'premium-frozen-seafood',
+        name: 'Premium Frozen Seafood',
+        label: 'Frozen Seafood',
+        url: '/products/premium-frozen-seafood'
+    },
+])
+
+@component('layouts/main', { title: `Products - ${general.data.brand_name}`, general, locale, currentUrl })
+    @slot('meta')
+        <meta name="description" content="{{ productPage.data.title }}">
+        <meta name="author" content="{{ general.data.brand_name }}">
+        <meta name="robots" content="index, follow, max-image-preview:large">
+
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="{{ productPage.data.label }}">
+        <meta property="og:description" content="{{ productPage.data.title }}">
+        <meta property="og:url" content="{{ currentUrl }}">
+        <meta property="og:site_name" content="{{ general.data.brand_name }}">
+        <meta property="og:image" content="{{ strapiMakeUrl(general.data.logo.url) }}">
+
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="{{ productPage.data.label }}">
+        <meta name="twitter:description" content="{{ productPage.data.title }}">
+        <meta name="twitter:image" content="{{ strapiMakeUrl(general.data.logo.url) }}">
+    @end
+
+    <div
+        class="border-b-4 border-primary-800 bg-linear-to-b from-primary-800 to-primary-600 relative wrapper min-h-64 overflow-hidden"
+    >
+        <img
+            alt="Section Heading"
+            title="Section Heading"
+            src="{{ strapiMakeUrl(general.data.background.url) }}"
+            class="w-full h-full absolute bottom-0 left-0 object-cover object-bottom mix-blend-color-burn opacity-10"
+        />
+        <img
+            alt="{{ general.data.brand_name }}"
+            title="{{ general.data.brand_name }}"
+            src="{{ strapiMakeUrl(general.data.logo.url) }}"
+            class="w-56 h-56 lg:w-82 lg:h-82 brightness-0 opacity-10 absolute bottom-0 left-0 transform translate-y-1/4 -translate-x-1/4"
+        />
+        <div class="inner flex flex-col items-center py-30 lg:py-40 relative font-medium">
+            <h1
+                class="text-label font-label text-compliment-300 font-bold mb-1 lg:mb-2 text-center"
+            >
+                {{ productPage.data.label }}
+            </h1>
+            <h2 class="text-xl lg:text-3xl text-white font-display font-bold text-center">
+                {{ productPage.data.title }}
+            </h2>
+        </div>
+    </div>
+    <div class="wrapper relative bg-gray-200">
+        <div class="inner flex justify-center transform -translate-y-1/2 -mt-0.5">
+            @!component('components/slider-tab', {
+                tabs: tabs.filter((item) => products.data.some((el) => el.category === item.name)),
+                activeTab: activeTab || ''
+            })
+        </div>
+    </div>
+
+    <div class="wrapper bg-gray-200 py-10" x-data>
+        <div class="inner flex items-center space-x-3">
+            <div class="bg-white rounded-full w-64 h-10">
+                <input @keydown.enter="$store.productsFilter.find('{{ currentUrl }}', $event.target.value, 'asc')" type="text" class="w-full h-full px-3 text-sm rounded-full" placeholder="Search..." value="{{ q }}" />
+            </div>
+            <button @click="$store.productsFilter.find('{{ currentUrl }}', '{{ q }}', 'asc')" type="button" class="h-8 w-8 justify-center items-center flex text-lg rounded-full cursor-pointer {{ sort === 'asc' ? 'border border-primary-600 text-primary-600 bg-white' : 'hover:border hover:border-primary-600 hover:text-primary-600 hover:bg-white' }}">
+                <iconify-icon icon="bx:sort-a-z"></iconify-icon>
+            </button>
+            <button @click="$store.productsFilter.find('{{ currentUrl }}', '{{ q }}', 'desc')" type="button" class="h-8 w-8 justify-center items-center flex text-lg hover:bg-white rounded-full hover:border hover:border-primary-600 hover:text-primary-600 cursor-pointer {{ sort === 'desc' ? 'border border-primary-600 text-primary-600 bg-white' : 'hover:border hover:border-primary-600 hover:text-primary-600 hover:bg-white' }}">
+                <iconify-icon icon="bx:sort-z-a"></iconify-icon>
+            </button>
+        </div>
+    </div>
+
+    <div class="wrapper bg-gray-200 pb-20">
+        <div class="inner grid grid-cols-1 lg:grid-cols-4 gap-8" x-data>
+            @each(item in products.data.filter((el) => el.category === tabs.find((tab) => tab.id === (activeTab || ''))?.name))
+                @!productCard({
+                    images: item.images,
+                    name: item.name,
+                    subname: item.scientific_name,
+                    grade: item.grade,
+                    informations: [
+                        {
+                            name: 'Size & Specs',
+                            value: item.size
+                        },
+                        {
+                            name: 'Pricing',
+                            value: item.price
+                        },
+                    ]
+                })
+            @end
+        </div>
+    </div>
+    <div
+        x-data 
+        x-show="$store.imageSlider.showed"
+        class="fixed top-0 left-0 right-0 h-screen bg-black/50 backdrop-blur-sm z-90 p-8"
+    >
+        <img alt="Product Preview" title="Product Preview" :src="$store.imageSlider.images[$store.imageSlider.currentIndex]" class="w-full h-full object-contain"/>
+
+        <button type="button" class="absolute top-1/2 left-5 transform -translate-y-1/2 text-4xl text-white bg-transparent hover:bg-black/50 rounded-lg w-16 h-16 justify-center items-center flex cursor-pointer" @click="$store.imageSlider.prev()">
+            <iconify-icon icon="line-md:chevron-left"></iconify-icon>
+        </button>
+        <button type="button" class="absolute top-1/2 right-5 transform -translate-y-1/2 text-4xl text-white bg-transparent hover:bg-black/50 rounded-lg w-16 h-16 justify-center items-center flex cursor-pointer" @click="$store.imageSlider.next()">
+            <iconify-icon icon="line-md:chevron-right"></iconify-icon>
+        </button>
+        <button type="button" class="bg-black/50 text-white py-3 px-5 text-xs absolute top-0 right-0 rounded-bl-lg opacity-50 hover:opacity-100 cursor-pointer" @click="$store.imageSlider.close()">
+            CLOSE
+        </button>
+    </div>
+@end

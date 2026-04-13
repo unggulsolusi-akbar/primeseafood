@@ -1,0 +1,56 @@
+<div class="relative inline-block group" x-data="{showed: false}">
+
+    <!-- Button -->
+    <button
+        title="Change Language"
+        class="p-2 rounded-lg cursor-pointer flex items-center text-white text-xs"
+        :class="{ 'text-white': !$store.scroll.scrolled && !open,'text-primary-800': $store.scroll.scrolled || open }"
+        @click="showed = !showed"
+    >
+        <span>
+            🌐
+        </span>
+        <span>
+            EN
+        </span>
+    </button>
+
+    <!-- Dropdown -->
+    <div
+        x-show="showed"
+        @click.outside="showed = false"
+        class="flex flex-col absolute right-0 mt-0 w-40 bg-white border rounded-lg shadow-lg transition duration-200 overflow-hidden"
+    >
+        <a
+            href="{{ `https://translate.google.com/translate?sl=auto&tl=id&u=${encodeURIComponent(url)}` }}"
+            class="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+            title="Indonesia"
+        >
+            🇮🇩 Indonesia
+        </a>
+
+        <a
+            href="{{ `https://translate.google.com/translate?sl=auto&tl=en&u=${encodeURIComponent(url)}` }}"
+            class="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+            title="English"
+        >
+            🇺🇸 English
+        </a>
+
+        <a
+            href="{{ `https://translate.google.com/translate?sl=auto&tl=ja&u=${encodeURIComponent(url)}` }}"
+            class="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+            title="Japanese"
+        >
+            🇯🇵 Japanese
+        </a>
+
+        <a
+            href="{{ `https://translate.google.com/translate?sl=auto&tl=ar&u=${encodeURIComponent(url)}` }}"
+            class="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+            title="Arabic"
+        >
+            🇸🇦 Arabic
+        </a>
+    </div>
+</div>

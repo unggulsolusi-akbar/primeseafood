@@ -1,0 +1,371 @@
+@let([general, home, blogs] = await Promise.all([
+    strapi('general', (client) => client.single('general').find({
+        ...(locale ? { locale } : {}),
+        populate: {
+            logo: true,
+            social_links: true,
+            nav_links: true,
+            footer_links: {
+                populate: {
+                    links: true
+                }
+            },
+            call_to_actions: true,
+            background: true,
+        }
+    })),
+    strapi('home', (client) => client.single('home').find({
+        ...(locale ? { locale } : {}),
+        populate: {
+            hero_background: true,
+            trusted: {
+                populate: {
+                    list: {
+                        populate: {
+                            image: true
+                        }
+                    }
+                }
+            },
+            services: {
+                populate: {
+                    cards: {
+                        populate: {
+                            media: true
+                        }
+                    }
+                }
+            },
+            why_choose_us: {
+                populate: {
+                    list: true,
+                    media: true,
+                    mini_tag: true,
+                }
+            },
+            process: {
+                populate: {
+                    list: {
+                        populate: {
+                            media: true
+                        }
+                    }
+                }
+            },
+            footer_cta: true,
+            insights: true,
+        }
+    })),
+    strapi('blogs', (client) => client.collection('blogs').find({
+        ...(locale ? { locale } : {}),
+        populate: {
+            thumbnail: true
+        }
+    })),
+]))
+
+@component('layouts/main', { title: "Jasmine - Indonesia’s Finest Seafood Provider", general, locale, currentUrl })
+    @slot('meta')
+        <meta name="description" content="{{ general.data.short_description }}">
+        <meta name="author" content="{{ general.data.brand_name }}">
+        <meta name="robots" content="index, follow, max-image-preview:large">
+
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="{{ home.data.hero_title }}">
+        <meta property="og:description" content="{{ home.data.hero_description }}">
+        <meta property="og:url" content="{{ currentUrl }}">
+        <meta property="og:site_name" content="{{ general.data.brand_name }}">
+        <meta property="og:image" content="{{ strapiMakeUrl(general.data.logo.url) }}">
+
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="{{ home.data.hero_title }}">
+        <meta name="twitter:description" content="{{ home.data.hero_description }}">
+        <meta name="twitter:image" content="{{ strapiMakeUrl(general.data.logo.url) }}">
+    @end
+    @slot('main')
+        <div class="min-h-screen wrapper flex-col items-center justify-center relative">
+            @if(home.data.hero_background.mime.includes('video')) 
+                <video
+                    autoplay
+                    muted
+                    loop
+                    playsinline
+                    preload="metadata"
+                    class="absolute w-full h-full object-cover top-0 left-0"
+                >
+                    <source src="{{ strapiMakeUrl(home.data.hero_background.url) }}" type="video/mp4" />
+                </video>
+            @else
+                <img
+                    src="{{ strapiMakeUrl(home.data.hero_background.url) }}"
+                    alt="{{ general.data.brand_name }}"
+                    title="{{ general.data.brand_name }}"
+                    class="absolute w-full h-full object-cover top-0 left-0"
+                />
+            @end
+
+            <div
+                class="bg-primary-800/50 absolute w-full h-full object-cover top-0 left-0 backdrop-brightness-30"
+            >
+            </div>
+            <div
+                class="inner px-5 lg:px-20 hero relative flex flex-col justify-center items-center lg:items-start flex-1"
+            >
+                <div
+                    data-aos="fade-up"
+                    class="mt-auto lg:mt-16 flex justify-center items-center space-x-1.5 py-2 px-3 bg-primary-800/80 rounded-full border border-primary-200"
+                >
+                    <span class="rounded-full overflow-hidden">
+                        <svg width="16" height="16" viewBox="0 0 100 100" aria-label="Indonesia Flag">
+                            <defs>
+                                <clipPath id="circleID">
+                                    <circle cx="50" cy="50" r="50" />
+                                </clipPath>
+                            </defs>
+                            <g clip-path="url(#circleID)">
+                                <rect width="100" height="50" fill="#CE1126" />
+                                <rect y="50" width="100" height="50" fill="#FFFFFF" />
+                            </g>
+                        </svg>
+                    </span>
+                    <span class="text-[10px] lg:text-xs font-label font-bold uppercase text-gray-300">
+                        {{ home.data.hero_label }}
+                    </span>
+                </div>
+
+                <h1
+                    data-aos="fade-up"
+                    data-aos-delay="100"
+                    class="mt-4 heading-dark text-white font-bold font-display text-4xl lg:text-5xl/16 text-center lg:text-left w-full lg:w-1/2"
+                >
+                    {{{ home.data.hero_title }}}
+                </h1>
+                <p 
+                    data-aos="fade-up"
+                    data-aos-delay="200"
+                    class="max-w-full lg:max-w-1/2 mt-4 text-gray-300 text-center lg:text-left">
+                    {{ home.data.hero_description }}
+                </p>
+                <div
+                    data-aos="fade-up"
+                    data-aos-delay="300"
+                    class="flex justify-start items-center mt-12 space-x-5">
+                    @each((cta, index) in general.data.call_to_actions)
+                        @if(index)
+                            @secondaryButton({
+                                class: 'lg:px-10',
+                                href: cta.url,
+                                title: cta.name,
+                            })
+                                {{ cta.name }}
+                            @end
+                        @else
+                            @mainButton({
+                                class: 'lg:px-10',
+                                href: cta.url,
+                                title: cta.name,
+                            })
+                                {{ cta.name }}
+                            @end
+                        @end
+                    @end
+                </div>
+
+                <h2
+                    data-aos="fade-up"
+                    data-aos-delay="400"
+                    class="mt-auto lg:mt-16 text-xs lg:text-sm italic font-label mb-4 text-gray-300 font-medium ml-2"
+                >
+                    {{ home.data.trusted.title }}
+                </h2>
+                <div 
+                    data-aos="fade-up"
+                    data-aos-delay="500"
+                    class="flex items-center justify-center lg:justify-start space-x-3 lg:space-x-10 mb-16 lg:mb-0"
+                >
+                    @each(item in home.data.trusted.list)
+                        @!sponsored({ class: 'h-8', src: strapiMakeUrl(item.image.url), alt: item.name, title: item.name })
+                    @end
+                </div>
+            </div>
+        </div>
+        <div class="bg-gray-200 wrapper py-16 relative">
+            <img
+                src="{{ strapiMakeUrl(general.data.background.url) }}"
+                alt="Heading Background"
+                title="Heading Background"
+                class="absolute top-0 left-0 w-full h-86 object-cover object-bottom grayscale"
+            />
+            <div
+                class="absolute top-0 left-0 w-full h-86 bg-linear-to-t from-gray-200 to-transparent"
+            >
+            </div>
+            <div class="inner relative lg:px-36!">
+                @sectionHeading({ subtitle: home.data.services.label, class: 'mb-16', alignment: 'center' })
+                    {{{ home.data.services.title }}}
+                @end
+                
+                @each((card, index) in home.data.services.cards)
+                    @let(right = index % 2 === 0)
+                    @serviceCard({ imagePosition: right ? 'right' : 'left' })
+                        @slot('image')
+                            <img src="{{ strapiMakeUrl(card.media.url) }}" class="h-56 w-auto absolute {{ right ? 'bottom-0 right-0':'top-0 left-0' }}" alt="{{ card.title }}" title="{{ card.description }}"/>
+                        @end
+                        
+                        @slot('title')
+                            {{ card.title }}
+                        @end
+                        
+                        @slot('content')
+                            {{ card.description }}
+                        @end
+                    @end
+                @end
+            </div>
+        </div>
+
+        <div class="wrapper bg-white py-16 lg:pb-24">
+            <div
+                class="inner flex flex-col lg:flex-row items-stretch space-x-0 lg:space-x-8 space-y-10 lg:space-y-0"
+            >
+                <div class="w-full lg:w-1/2 relative" data-aos="zoom-in" data-aos-delay="500" data-aos-duration="2000">
+                    <div
+                        class="bg-gray-100 h-82 lg:h-full rounded-2xl overflow-hidden relative shadow-lg shadow-gray-300"
+                    >
+                        <div class="w-full h-full absolute top-0 left-0" x-data="swipe()">
+                            <div class="swiper w-full h-full" x-ref="container">
+                                <div class="swiper-wrapper">
+                                    @each(item in home.data.why_choose_us.media)
+                                        <div class="swiper-slide w-full h-full">
+                                            <img
+                                                src="{{ strapiMakeUrl(item.url) }}"
+                                                class="w-full h-full object-cover"
+                                                alt="{{ general.data.brand_name }}"
+                                                title="{{ general.data.brand_name }}"
+                                            />
+                                        </div>
+                                    @end
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div
+                        class="absolute -bottom-2 -left-2 lg:-bottom-8 lg:-left-8 w-48 lg:w-56 p-3 lg:p-5 bg-primary-800 z-10"
+                    >
+                        <strong class="text-sm lg:text-base font-heading text-compliment-200">
+                            {{ home.data.why_choose_us.mini_tag.title }}
+                        </strong>
+                        <p class="text-xs lg:text-sm text-white">
+                            {{ home.data.why_choose_us.mini_tag.description }}
+                        </p>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    @sectionHeading({ subtitle: home.data.why_choose_us.label })
+                        {{{ home.data.why_choose_us.title }}}
+                    @end
+                    <p class="mt-5" data-aos="fade-up" data-aos-delay="500">
+                        {{{ home.data.why_choose_us.description }}}
+                    </p>
+                    <ul class="mt-5 flex flex-col space-y-3">
+                        @each((item, index) in home.data.why_choose_us.list)
+                            @!iconList({...item, 'data-aos': 'fade-up', 'data-aos-delay': index * 100})
+                        @end
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gray-100 wrapper py-16 relative z-10 pb-32">
+            <div class="inner relative">
+                @sectionHeading({ subtitle: home.data.process.label, alignment: 'center' })
+                    {{{ home.data.process.title }}}
+                @end
+                <p data-aos="fade-up" delay="500" class="text-center w-full lg:w-2/3 mx-auto text-sm mt-3">
+                    {{{ home.data.process.description }}}
+                </p>
+
+                <ul
+                    class="flex flex-col lg:flex-row space-y-8 lg:space-y-0 space-x-0 lg:space-x-8 mt-10 lg:mt-16"
+                >
+                    @each((item, index) in home.data.process.list)
+                        @!mediaIconList({
+                            ...item,
+                            class: index % 2 === 0 ? "lg:mt-24":"",
+                            'data-aos': 'fade-down',
+                            'data-aos-delay': index * 150
+                        })
+                    @end
+                    
+                </ul>
+            </div>
+        </div>
+
+        <div
+            class="bg-primary-700 wrapper relative z-10 border-t-8 border-compliment-200"
+        >
+            <div class="inner">
+                <div
+                    class="bg-linear-to-bl from-primary-900 to-primary-800 p-8 py-10 rounded-xl transform -translate-y-12 shadow-lg shadow-primary-900/30 flex flex-col items-center"
+                >
+                    @darkSectionHeading({ subtitle: home.data.footer_cta.label, alignment: "center" })
+                        {{{ home.data.footer_cta.title }}}
+                    @end
+                    <p data-aos="fade-up" data-aos-delay="500" class="text-center w-full lg:w-2/3 text-sm mt-3 text-gray-300">
+                        {{ home.data.footer_cta.description }}
+                    </p>
+                    <div class="flex justify-center items-center mt-8 space-x-5" data-aos="fade-up" data-aos-delay="750">
+                        @each((cta, index) in general.data.call_to_actions)
+                            @if(index)
+                                @secondaryButton({
+                                    class: 'lg:px-10',
+                                    href: cta.url,
+                                    title: cta.name,
+                                })
+                                    {{ cta.name }}
+                                @end
+                            @else
+                                @mainButton({
+                                    class: 'lg:px-10',
+                                    href: cta.url,
+                                    title: cta.name,
+                                })
+                                    {{ cta.name }}
+                                @end
+                            @end
+                        @end
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-primary-700 wrapper relative z-10 py-16 pb-24">
+            <div class="inner relative">
+                <div class="flex flex-col items-center">
+                    @darkSectionHeading({ subtitle: home.data.insights.label, alignment: "center" })
+                        {{{ home.data.insights.title }}}
+                    @end
+                    <p data-aos="fade-up" data-aos-delay="750" class="text-center w-full lg:w-2/3 text-sm mt-3 text-gray-300">
+                        {{ home.data.insights.description }}
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 grid-flow-row gap-5 mt-12">
+                    @each((item, index) in blogs.data)
+                        @blogPostList({
+                            img: strapiMakeUrl(item.thumbnail.url),
+                            slug: item.slug,
+                            title: item.title,
+                            category: item.category,
+                            date: moment(item.publishedAt).format('DD MMM YYYY HH:mm'),
+                            'data-aos': 'fade-down',
+                            'data-aos-delay': index * 100
+                        })
+                            {{ item.short_description }}
+                        @end
+                    @end
+                </div>
+            </div>
+        </div>
+    @endslot
+@end

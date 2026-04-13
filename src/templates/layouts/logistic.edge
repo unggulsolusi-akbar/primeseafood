@@ -1,0 +1,219 @@
+@let([general, logistic] = await Promise.all([
+    strapi('general', (client) => client.single('general').find({
+        ...(locale ? { locale } : {}),
+        populate: {
+            logo: true,
+            social_links: true,
+            nav_links: true,
+            footer_links: {
+                populate: {
+                    links: true
+                }
+            },
+            call_to_actions: true,
+            background: true
+        }
+    })),
+    strapi('logistic', (client) => client.single('logistic').find({
+        ...(locale ? { locale } : {}),
+        populate: {
+            introduction: {
+                populate: {
+                    media: true
+                }
+            },
+            shipping_partner: {
+                populate: {
+                    list: {
+                        populate: {
+                            image: true
+                        }
+                    }
+                }
+            },
+            export_terms: {
+                populate: {
+                    list: true,
+                    media: true,
+                    mini_tag: true,
+                }
+            },
+            virtual_tour: {
+                populate: {
+                    media: true,
+                }
+            }
+        }
+    })),
+]))
+
+@component('layouts/main', { title: `Logistics & Traceability - ${general.data.brand_name}`, general, logistic, currentUrl })
+    @slot('meta')
+        <meta name="description" content="{{ logistic.data.title }}">
+        <meta name="author" content="{{ general.data.brand_name }}">
+        <meta name="robots" content="index, follow, max-image-preview:large">
+
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="{{ logistic.data.label }}">
+        <meta property="og:description" content="{{ logistic.data.title }}">
+        <meta property="og:url" content="{{ currentUrl }}">
+        <meta property="og:site_name" content="{{ general.data.brand_name }}">
+        <meta property="og:image" content="{{ strapiMakeUrl(logistic.data.introduction.media.url) }}">
+
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="{{ logistic.data.label }}">
+        <meta name="twitter:description" content="{{ logistic.data.title }}">
+        <meta name="twitter:image" content="{{ strapiMakeUrl(logistic.data.introduction.media.url) }}">
+    @end
+
+    @slot("main")
+    <div
+        class="bg-linear-to-b from-primary-800 to-primary-600 relative wrapper min-h-64 overflow-hidden"
+    >
+        <img
+            alt="Section Heading"
+            title="Section Heading"
+            src="{{ strapiMakeUrl(general.data.background.url) }}"
+            class="w-full h-full absolute bottom-0 left-0 object-cover object-bottom mix-blend-color-burn opacity-10"
+        />
+        <img
+            alt="{{ general.data.brand_name }}"
+            title="{{ general.data.brand_name }}"
+            src="{{ strapiMakeUrl(general.data.logo.url) }}"
+            class="w-56 h-56 lg:w-82 lg:h-82 brightness-0 opacity-10 absolute bottom-0 left-0 transform translate-y-1/4 -translate-x-1/4"
+        />
+        <div class="inner flex flex-col items-center py-30 lg:py-40 relative font-medium" data-aos="fade-up">
+            <h1
+                class="text-label font-label text-compliment-300 font-bold mb-1 lg:mb-2 text-center"
+            >
+                {{ logistic.data.label }}
+            </h1>
+            <h2 class="text-xl lg:text-3xl text-white font-display font-bold text-center">
+                {{ logistic.data.title }}
+            </h2>
+        </div>
+    </div>
+
+    <div class="wrapper bg-gray-100">
+        <div
+            class="inner bg-white transform -translate-y-20 rounded-lg flex flex-col lg:flex-row shadow-md"
+        >
+            <div class="w-full lg:w-1/2 p-8 relative" data-aos="zoom-in">
+                <img src="{{ strapiMakeUrl(logistic.data.introduction.media.url) }}" class="w-full h-full object-contain" />
+            </div>
+            <div class="flex-1 pt-0 lg:pt-8 p-8 pb-12">
+                @component('components/section-heading', { subtitle: 'Global Logistics' })
+                    {{{ logistic.data.introduction.title }}}
+                @end
+                <div class="prose mt-8 text-justify" data-aos="fade-up">
+                    <p>
+                        {{ logistic.data.introduction.description }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-gray-100 wrapper pb-16 relative z-10">
+        <div class="inner relative">
+            @component('components/section-heading', { subtitle: logistic.data.shipping_partner[0].label, alignment: 'center' })
+                {{{ logistic.data.shipping_partner[0].title }}}
+            @end
+            <div class="grid grid-cols-4 space-x-8 mt-10">
+                @each(item in logistic.data.shipping_partner[0].list)
+                    <div class="h-20" data-aos="fade-up">
+                        <img
+                            alt="{{ item.name }}"
+                            title="{{ item.name }}"
+                            src="{{ strapiMakeUrl(item.image.url) }}"
+                            class="w-full h-full object-contain grayscale-100 brightness-50 hover:brightness-100 hover:grayscale-0 opacity-50 hover:opacity-100 transition"
+                        />
+                    </div>
+                @end
+            </div>
+        </div>
+    </div>
+
+    <div class="wrapper bg-white py-16 lg:pb-24">
+        <div
+            class="inner flex flex-col lg:flex-row items-stretch space-x-0 lg:space-x-8 space-y-10 lg:space-y-0"
+        >
+            <div class="w-full lg:w-1/2 relative" data-aos="zoom-in">
+                <div
+                    class="bg-gray-100 h-82 lg:h-full rounded-2xl overflow-hidden relative shadow-lg shadow-gray-300"
+                >
+                    <div class="w-full h-full absolute top-0 left-0" x-data="swipe()">
+                        <div class="swiper w-full h-full" x-ref="container">
+                            <div class="swiper-wrapper">
+                                @each(item in logistic.data.export_terms.media)
+                                    <div class="swiper-slide w-full h-full">
+                                        <img
+                                            alt="{{ general.data.brand_name }}"
+                                            title="{{ general.data.brand_name }}"
+                                            src="{{ strapiMakeUrl(item.url) }}"
+                                            class="w-full h-full object-cover absolute top-0 left-0"
+                                        />
+                                    </div>
+                                @end
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div
+                    class="absolute -bottom-2 -left-2 lg:-bottom-8 lg:-left-8 w-48 lg:w-56 p-3 lg:p-5 bg-primary-800 z-10"
+                >
+                    <strong class="text-sm lg:text-base font-heading text-compliment-200">{{ logistic.data.export_terms.mini_tag.title }}</strong>
+                    <p class="text-xs lg:text-sm text-white">
+                        {{ logistic.data.export_terms.mini_tag.description }}
+                    </p>
+                </div>
+            </div>
+            <div class="flex-1">
+                @component('components/section-heading', { subtitle: logistic.data.export_terms.label })
+                    {{{ logistic.data.export_terms.title }}}
+                @end
+                <p class="mt-5" data-aos="fade-up">
+                    {{ logistic.data.export_terms.description }}
+                </p>
+                <ul class="mt-5 flex flex-col space-y-3" data-aos="fade-up">
+                    @each((item, index) in logistic.data.export_terms.list)
+                        @!component('components/numbered-list', {
+                            number: index + 1,
+                            title: item.title,
+                            description: item.description
+                        })
+                    @end
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="wrapper bg-white py-16 lg:pb-24">
+        <div
+            class="inner flex flex-col lg:flex-row items-stretch space-x-0 lg:space-x-8 space-y-10 lg:space-y-0"
+        >
+            <div class="w-full lg:w-1/2 relative">
+                @component('components/section-heading', { subtitle: logistic.data.virtual_tour.label })
+                    {{{ logistic.data.virtual_tour.title }}}
+                @end
+                <p class="mt-5" data-aos="fade-up">
+                    {{ logistic.data.virtual_tour.description }}
+                </p>
+            </div>
+            <div class="flex-1 bg-black relative" data-aos="zoom-in">
+                <div class="h-100">
+                </div>
+                <div
+                    class="absolute top-0 left-0 w-full h-full"
+                    x-data="panoramaViewer({
+                    image: '{{ strapiMakeUrl(logistic.data.virtual_tour.media.url) }}'
+                })"
+                >
+                    <div x-ref="container" class="w-full h-full">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @end
+@end

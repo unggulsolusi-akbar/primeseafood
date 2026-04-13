@@ -1,0 +1,7 @@
+<a
+    {{
+        $props.merge({ class: ['py-3 px-5 text-sm font-label font-bold text-primary-800 bg-linear-to-br from-compliment-300 to-compliment-400 rounded shadow-md shadow-transparent hover:shadow-primary-500/30 border border-transparent hover:border-white hover:text-white transition text-center'] }).toAttrs()
+    }}
+>
+    {{{ await $slots.main() }}}
+</a>

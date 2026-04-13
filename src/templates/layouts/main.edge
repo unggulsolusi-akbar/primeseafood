@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="{{ locale || 'en' }}">
+
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>
+            {{ title }}
+        </title>
+
+        <link rel="stylesheet" href="{{ viteCSS }}" />
+
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Nunito:ital,wght@0,200..1000;1,200..1000&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap"
+            rel="stylesheet"
+        />
+
+        <link rel="apple-touch-icon" sizes="57x57" href="/apple-icon-57x57.png">
+        <link rel="apple-touch-icon" sizes="60x60" href="/apple-icon-60x60.png">
+        <link rel="apple-touch-icon" sizes="72x72" href="/apple-icon-72x72.png">
+        <link rel="apple-touch-icon" sizes="76x76" href="/apple-icon-76x76.png">
+        <link rel="apple-touch-icon" sizes="114x114" href="/apple-icon-114x114.png">
+        <link rel="apple-touch-icon" sizes="120x120" href="/apple-icon-120x120.png">
+        <link rel="apple-touch-icon" sizes="144x144" href="/apple-icon-144x144.png">
+        <link rel="apple-touch-icon" sizes="152x152" href="/apple-icon-152x152.png">
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-icon-180x180.png">
+        <link rel="icon" type="image/png" sizes="192x192"  href="/android-icon-192x192.png">
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+        <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+        <link rel="manifest" href="/manifest.json">
+        <meta name="msapplication-TileColor" content="#ffffff">
+        <meta name="msapplication-TileImage" content="/ms-icon-144x144.png">
+        <meta name="theme-color" content="#ffffff">
+
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@type": "WebSite",
+                "name": "{{ general.data.brand_name }}",
+                "url": "https://primeseafoodindonesia.id"
+            }
+        </script>
+
+        <script type="module" src="{{ viteURL }}">
+
+        </script>
+
+        @if ($slots.meta)
+            {{{ await $slots.meta() }}}
+        @endif
+    </head>
+
+    <body class="flex flex-col min-h-screen font-body text-gray-600">
+        <header
+            class="wrapper fixed top-0 left-0 right-0 py-3 z-20 transition duration-1000"
+            x-data="menu"
+            :class="{ 'bg-white/80 backdrop-blur-sm': $store.scroll.scrolled && !open, 'bg-white': open }"
+        >
+            <div class="inner flex justify-start items-center">
+                <a
+                    href="/"
+                    title="{{ general.data.brand_name }}"
+                    class="flex justify-start items-center space-x-2 w-auto lg:w-1/5 flex-1 lg:flex-none"
+                >
+                    <img
+                        src="{{ strapiMakeUrl(general.data.logo.url) }}"
+                        alt="{{ general.data.brand_name }} Logo"
+                        title="{{ general.data.brand_name }}"
+                        class="w-12 h-12 transition-all duration-1000"
+                        :class="{ 'invert brightness-0': !$store.scroll.scrolled && !open }"
+                    />
+                    <div class="flex flex-col">
+                        <span
+                            class="uppercase text-lg lg:text-xl font-bold font-heading transition duration-1000"
+                            :class="{ 'text-white': !$store.scroll.scrolled && !open,'text-primary-800': $store.scroll.scrolled || open }"
+                        >
+                            {{ general.data.brand_name.split(' ')[0] }}
+                    </span>
+                        <span
+                            class="text-[10px] lg:text-xs text-gray-200 font-label transition duration-1000 text-nowrap uppercase"
+                            :class="{ 'text-gray-300': !$store.scroll.scrolled && !open,'text-gray-700': $store.scroll.scrolled || open }"
+                        >
+                            {{ general.data.brand_name.split(' ').slice(1).join(' ') }}
+                        </span>
+                    </div>
+                </a>
+                <ul
+                    :class="{ '-translate-y-[120%]': !open, 'translate-y-0': open }"
+                    class="flex flex-col lg:flex-row bg-white lg:bg-transparent fixed lg:static top-18 left-0 w-full h-screen lg:w-auto lg:h-auto flex-1 mx-auto lg:flex justify-start lg:justify-center items-start lg:items-center -translate-y-[120%] lg:translate-y-0 transition duration-1000"
+                >
+                    @each(item in general.data.nav_links)
+                        @navlink({ href: item.url, title: item.name })
+                            {{ item.name }}
+                        @end
+                    @end
+                </ul>
+                <div class="w-auto lg:w-1/5 flex justify-end items-center space-x-2">
+                    @let(cta = general.data.call_to_actions[0])
+                    @!language({ url: currentUrl })
+                    @mainButton({ href: cta.url, title: cta.name, class: 'hidden lg:flex' })
+                        {{ cta.name }}
+                    @end
+                </div>
+                <button
+                    type="button"
+                    title="menu"
+                    class="flex lg:hidden justify-center items-center h-8 w-8 text-xl border rounded-md"
+                    @click="toggle()"
+                    :class="{ 'text-white': !$store.scroll.scrolled && !open,'text-primary-800': $store.scroll.scrolled || open }"
+                >
+                    <iconify-icon x-show="!open" icon="eva:menu-outline">
+                    </iconify-icon>
+                    <iconify-icon x-show="open" icon="eva:close-fill">
+                    </iconify-icon>
+                </button>
+            </div>
+        </header>
+
+        {{{ await $slots.main() }}}
+        <div class="mt-auto bg-primary-800 wrapper relative z-10 py-10 lg:py-16">
+            <div
+                class="inner relative flex flex-col lg:flex-row justify-start space-y-8 lg:space-y-0 space-x-0 lg:space-x-12"
+            >
+                <div class="flex-1">
+                    <div class="transform -translate-x-1.5 flex justify-start items-center space-x-2">
+                        <img
+                            src="{{ strapiMakeUrl(general.data.logo.url) }}"
+                            alt="{{ general.data.brand_name }} Logo"
+                            title="{{ general.data.brand_name }}"
+                            class="w-12 h-12 invert brightness-0"
+                        />
+                        <div class="flex flex-col">
+                            <span class="text-xl font-bold font-heading text-white uppercase">
+                                {{ general.data.brand_name.split(' ')[0] }}
+                            </span>
+                            <span
+                                class="text-xs text-gray-200 font-label uppercase"
+                                :class="{ 'text-gray-300': !$store.scroll.scrolled,'text-gray-700': $store.scroll.scrolled }"
+                            >
+                                {{ general.data.brand_name.split(' ').slice(1).join(' ') }}
+                            </span>
+                        </div>
+                    </div>
+                    <p class="max-w-full lg:max-w-[80%] text-sm text-gray-300 mt-4">
+                        {{ general.data.company_name }} <br />{{ general.data.short_description }}
+                    </p>
+                    <div class="flex justify-start mt-5 space-x-2">
+                        @each(item in general.data.social_links)
+                            <a
+                                href="{{ item.url }}"
+                                title="{{ item.name }}"
+                                class="bg-primary-900/50 hover:bg-primary-900 rounded w-8 h-8 border border-primary-700 flex justify-center items-center text-xl text-gray-300 hover:text-compliment-200"
+                            >
+                                <iconify-icon icon="{{ item.icon }}">
+                                </iconify-icon>
+                            </a>
+                        @end
+                    </div>
+                </div>
+                @each(item in general.data.footer_links.slice(0, -1))
+                    <div class="max-w-full lg:max-w-1/5">
+                        <h3 class="font-bold font-heading text-white mb-3 lg:mb-5 mt-2">
+                            {{ item.title }}
+                        </h3>
+                        <ul>
+                            @each(link in item.links)
+                                <li>
+                                    <a
+                                        href="{{ link.url }}"
+                                        title="{{ link.name }}"
+                                        class="text-gray-300 hover:text-compliment-200 text-sm"
+                                    >
+                                        {{ link.name }}
+                                    </a>
+                                </li>
+                            @end
+                        </ul>
+                    </div>
+                @end
+                
+                <div class="max-w-full lg:max-w-1/5">
+                    <h3 class="font-bold font-heading text-white mb-3 lg:mb-5 mt-2">
+                        {{ general.data.footer_links.pop().title }}
+                    </h3>
+                    <div
+                        class="flex justify-start items-start text-gray-300 text-sm space-x-1.5 mb-2"
+                    >
+                        <iconify-icon icon="proicons:map" class="text-compliment-200 text-lg">
+                        </iconify-icon>
+                        <span>
+                            {{ general.data.address }}
+                    </span>
+                    </div>
+                    <div
+                        class="flex justify-start items-start text-gray-300 text-sm space-x-1.5 mb-2"
+                    >
+                        <iconify-icon icon="proicons:call" class="text-compliment-200 text-lg">
+                        </iconify-icon>
+                        <span>{{ general.data.phone }}</span>
+                    </div>
+                    <div
+                        class="flex justify-start items-start text-gray-300 text-sm space-x-1.5 mb-2"
+                    >
+                        <iconify-icon icon="proicons:mail" class="text-compliment-200 text-lg">
+                        </iconify-icon>
+                        <span>
+                            {{ general.data.email }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer class="wrapper bg-primary-900 py-5">
+            <div class="inner text-sm text-gray-200 text-center">
+                &copy;{{ moment().format('YYYY') }} {{ general.data.company_name }} - All Rights Reserved
+            </div>
+        </footer>
+    </body>
+
+</html>

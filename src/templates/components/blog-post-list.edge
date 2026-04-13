@@ -1,0 +1,26 @@
+<div
+    {{
+        $props
+            .except(['title', 'description', 'img', 'date', 'slug'])
+            .toAttrs()
+    }}
+    class="bg-white border-2 border-white hover:border-primary-800 hover:shadow-lg transition rounded-md overflow-hidden cursor-pointer relative"
+>
+    <div class="bg-gray-300 aspect-video">
+        <img src="{{ img }}" alt="{{ title }}" name="{{ title }}" class="w-full h-full object-cover" />
+    </div>
+    <div class="p-4">
+        <h4 class="font-heading text-primary-900 font-bold line-clamp-2">
+            {{ title }}
+        </h4>
+        <p class="text-sm line-clamp-4 mt-2">
+            {{{ await $slots.main() }}}
+        </p>
+        <div class="flex justify-start items-center mt-5 font-label text-sm space-x-2">
+            <span class="font-bold text-compliment-500">{{ category }}</span>
+            <span>-</span>
+            <span class="text-xs">{{ date }}</span>
+        </div>
+    </div>
+    <a href="/insights/{{ slug }}" name="{{ title }}" class="opacity-0 absolute top-0 left-0 w-full h-full">{{ title }}</a>
+</div>

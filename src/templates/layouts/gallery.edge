@@ -1,0 +1,106 @@
+@let([general, gallery, contents] = await Promise.all([
+    strapi('general', (client) => client.single('general').find({
+        ...(locale ? { locale } : {}),
+        populate: {
+            logo: true,
+            social_links: true,
+            nav_links: true,
+            footer_links: {
+                populate: {
+                    links: true
+                }
+            },
+            call_to_actions: true,
+            background: true
+        }
+    })),
+    strapi('gallery-page', (client) => client.single('gallery-page').find({
+        ...(locale ? { locale } : {}),
+    })),
+    strapi('galleries', (client) => client.collection('galleries').find({
+        ...(locale ? { locale } : {}),
+        populate: {
+            image: true
+        }
+    }))
+]))
+
+@component('layouts/main', { title: `Gallery - ${general.data.brand_name}`, general, locale, currentUrl })
+    @slot('meta')
+        <meta name="description" content="{{ gallery.data.title }}">
+        <meta name="author" content="{{ general.data.brand_name }}">
+        <meta name="robots" content="index, follow, max-image-preview:large">
+
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="{{ gallery.data.label }}">
+        <meta property="og:description" content="{{ gallery.data.title }}">
+        <meta property="og:url" content="{{ currentUrl }}">
+        <meta property="og:site_name" content="{{ general.data.brand_name }}">
+        <meta property="og:image" content="{{ strapiMakeUrl(general.data.logo.url) }}">
+
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="{{ gallery.data.label }}">
+        <meta name="twitter:description" content="{{ gallery.data.title }}">
+        <meta name="twitter:image" content="{{ strapiMakeUrl(general.data.logo.url) }}">
+    @end
+
+    @slot("main")    
+    <div
+        class="bg-linear-to-b from-primary-800 to-primary-600 relative wrapper overflow-hidden border-b-2 border-primary-800"
+    >
+        <img
+            alt="Section Heading"
+            title="Section Heading"
+            src="{{ strapiMakeUrl(general.data.background.url) }}"
+            class="w-full h-full absolute bottom-0 left-0 object-cover object-bottom mix-blend-color-burn opacity-10"
+        />
+        <img
+            alt="{{ general.data.brand_name }}"
+            title="{{ general.data.brand_name }}"
+            src="{{ strapiMakeUrl(general.data.logo.url) }}"
+            class="w-56 h-56 lg:w-82 lg:h-82 brightness-0 opacity-10 absolute bottom-0 left-0 transform translate-y-1/4 -translate-x-1/4"
+        />
+        <div class="inner flex flex-col items-center pt-32 pb-20 relative font-medium">
+            <h1
+                class="text-label font-label text-compliment-300 font-bold mb-1 lg:mb-2 text-center"
+            >
+                {{ gallery.data.label }}
+            </h1>
+            <h2 class="text-xl lg:text-3xl text-white font-display font-bold text-center">
+                {{ gallery.data.title }}
+            </h2>
+        </div>
+    </div>
+
+    <div class="wrapper bg-gray-200 pt-10 pb-20" x-data="masonry()">
+        <div class="inner" x-ref="container">
+            @each(item in contents.data)
+                <div class="rounded-md overflow-hidden w-[45%] lg:w-[30%] bg-black m-[2.5%] lg:m-[1.66%] masonry-item relative group">
+                    <img alt="{{ item.title }}" title="{{ item.title }}" src="{{ strapiMakeUrl(item.image.url) }}" class="w-full h-auto" />
+                    <div class="bg-black/50 absolute top-0 left-0 h-full w-full flex justify-center items-center text-white opacity-0 group-hover:opacity-100 transition">
+                        {{ item.title }}
+                    </div>
+                </div>
+            @end
+        </div>
+    </div>
+
+    <div
+        x-data 
+        x-show="$store.imageSlider.showed"
+        class="fixed top-0 left-0 right-0 h-screen bg-black/50 backdrop-blur-sm z-90 p-8"
+    >
+        <img :src="$store.imageSlider.images[$store.imageSlider.currentIndex]" class="w-full h-full object-contain" alt="Gallery Image Preview"/>
+
+        <button type="button" class="absolute top-1/2 left-5 transform -translate-y-1/2 text-4xl text-white bg-transparent hover:bg-black/50 rounded-lg w-16 h-16 justify-center items-center flex cursor-pointer" @click="$store.imageSlider.prev()">
+            <iconify-icon icon="line-md:chevron-left"></iconify-icon>
+        </button>
+        <button type="button" class="absolute top-1/2 right-5 transform -translate-y-1/2 text-4xl text-white bg-transparent hover:bg-black/50 rounded-lg w-16 h-16 justify-center items-center flex cursor-pointer" @click="$store.imageSlider.next()">
+            <iconify-icon icon="line-md:chevron-right"></iconify-icon>
+        </button>
+        <button type="button" class="bg-black/50 text-white py-3 px-5 text-xs absolute top-0 right-0 rounded-bl-lg opacity-50 hover:opacity-100 cursor-pointer" @click="$store.imageSlider.close()">
+            CLOSE
+        </button>
+    </div>
+    @end
+@end

@@ -1,0 +1,240 @@
+@let([general, about] = await Promise.all([
+    strapi('general', (client) => client.single('general').find({
+        ...(locale ? { locale } : {}),
+        populate: {
+            logo: true,
+            social_links: true,
+            nav_links: true,
+            footer_links: {
+                populate: {
+                    links: true
+                }
+            },
+            call_to_actions: true,
+            background: true
+        }
+    })),
+    strapi('about', (client) => client.single('about').find({
+        ...(locale ? { locale } : {}),
+        populate: {
+            introduction: {
+                populate: {
+                    media: true,
+                }
+            },
+            vision: true,
+            mission: {
+                populate: {
+                    list: true,
+                    media: true,
+                    mini_tag: true,
+                }
+            },
+            values: {
+                populate: {
+                    list: {
+                        populate: {
+                            media: true
+                        }
+                    },
+                }
+            },
+            board_of_directors: {
+                populate: {
+                    person: {
+                        populate: {
+                            media: true,
+                        }
+                    },
+                }
+            }
+        }
+    })),
+]))
+
+@component('layouts/main', { title: `About Us - ${general.data.brand_name}`, general, locale, currentUrl })
+    @slot('meta')
+        <meta name="description" content="{{ about.data.vision.description }}">
+        <meta name="author" content="{{ general.data.brand_name }}">
+        <meta name="robots" content="index, follow, max-image-preview:large">
+
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="{{ about.data.title }}">
+        <meta property="og:description" content="{{ about.data.vision.description }}">
+        <meta property="og:url" content="{{ currentUrl }}">
+        <meta property="og:site_name" content="{{ general.data.brand_name }}">
+        <meta property="og:image" content="{{ strapiMakeUrl(about.data.introduction.media.url) }}">
+
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="{{ about.data.title }}">
+        <meta name="twitter:description" content="{{ about.data.vision.description }}">
+        <meta name="twitter:image" content="{{ strapiMakeUrl(about.data.introduction.media.url) }}">
+    @end
+
+    @slot('main')
+    <div
+        class="bg-linear-to-b from-primary-800 to-primary-600 relative wrapper min-h-64 overflow-hidden"
+    >
+        <img
+            alt="Section Heading"
+            title="Section Heading"
+            src="{{ strapiMakeUrl(general.data.background.url) }}"
+            class="w-full h-full absolute bottom-0 left-0 object-cover object-bottom mix-blend-color-burn opacity-10"
+        />
+        <img
+            alt="{{ general.data.brand_name }}"
+            title="{{ general.data.brand_name }}"
+            src="{{ strapiMakeUrl(general.data.logo.url) }}"
+            class="w-56 h-56 lg:w-82 lg:h-82 brightness-0 opacity-10 absolute bottom-0 left-0 transform translate-y-1/4 -translate-x-1/4"
+        />
+        <div class="inner flex flex-col items-center py-30 lg:py-40 relative font-medium">
+            <h1 data-aos="fade-up" class="text-label font-label text-compliment-300 font-bold mb-1 lg:mb-2 text-center">
+                {{ about.data.label }}
+            </h1>
+            <h2 data-aos="fade-up" class="text-xl lg:text-3xl text-white font-display font-bold text-center">
+                {{ about.data.title }}
+            </h2>
+        </div>
+    </div>
+    <div class="wrapper bg-gray-100">
+        <div class="inner bg-white transform -translate-y-20 rounded-lg flex flex-col lg:flex-row shadow-md">
+            <div class="w-full lg:w-1/2 p-8 relative">
+                <img
+                    data-aos="zoom-in"
+                    alt="{{ general.data.brand_name }}"
+                    title="{{ general.data.brand_name }}"
+                    src="{{ strapiMakeUrl(about.data.introduction.media.url) }}"
+                    class="w-full h-full object-contain"
+                />
+            </div>
+            <div class="flex-1 pt-0 lg:pt-8 p-8 pb-12">
+                @component('components/section-heading', { subtitle: about.data.introduction.label })
+                    {{{ about.data.introduction.title }}}
+                @end
+                <div class="prose mt-8 text-justify" data-aos="fade-up">
+                    <p>
+                        {{ about.data.introduction.description }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="wrapper bg-gray-100 pb-16">
+        <div class="inner flex flex-col items-center" data-aos="fade-up">
+            <h3
+                class="font-display font-bold text-2xl lg:text-3xl tracking-wide mt-1 text-primary-700 heading-white text-center mb-2"
+            >
+                {{ about.data.vision.title }}
+            </h3>
+            <p class="text-center max-w-full lg:max-w-1/2">
+                {{ about.data.vision.description }}
+            </p>
+        </div>
+    </div>
+    <div class="wrapper bg-white py-16 lg:pb-24">
+        <div
+            class="inner flex flex-col lg:flex-row items-stretch space-x-0 lg:space-x-8 space-y-10 lg:space-y-0"
+        >
+            <div class="w-full lg:w-1/2 relative" data-aos="zoom-in">
+                <div
+                    class="bg-gray-100 h-82 lg:h-full rounded-2xl overflow-hidden relative shadow-lg shadow-gray-300"
+                >
+                    <div class="w-full h-full absolute top-0 left-0" x-data="swipe()">
+                        <div class="swiper w-full h-full" x-ref="container">
+                            <div class="swiper-wrapper">
+                                @each(item in about.data.mission[0].media)
+                                    <div class="swiper-slide w-full h-full">
+                                        <img
+                                            alt="{{ general.data.brand_name }}"
+                                            title="{{ general.data.brand_name }}"
+                                            src="{{ strapiMakeUrl(item.url) }}"
+                                            class="w-full h-full object-cover absolute top-0 left-0"
+                                        />
+                                    </div>
+                                @end
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div
+                    class="absolute -bottom-2 -left-2 lg:-bottom-8 lg:-left-8 w-48 lg:w-56 p-3 lg:p-5 bg-primary-800 z-10"
+                >
+                    <strong class="text-sm lg:text-base font-heading text-compliment-200">{{ about.data.mission[0].mini_tag.title }}</strong>
+                    <p class="text-xs lg:text-sm text-white">
+                        {{ about.data.mission[0].mini_tag.description }}
+                    </p>
+                </div>
+            </div>
+            <div class="flex-1">
+                @component('components/section-heading', { subtitle: about.data.mission[0].label })
+                    {{{ about.data.mission[0].title }}}
+                @end
+                <p class="mt-5" data-aos="fade-up">
+                    {{ about.data.mission[0].description }}
+                </p>
+                <ul class="mt-5 flex flex-col space-y-3" data-aos="fade-up">
+                    @each((item, index) in about.data.mission[0].list)
+                    @!component('components/numbered-list', {
+                        number: index + 1,
+                        title: item.title,
+                        description: item.description
+                    })
+                    @end
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-gray-100 wrapper py-16 relative z-10 pb-32">
+        <div class="inner relative">
+            @component('components/section-heading', { subtitle: about.data.values.label, alignment: 'center' })
+                {{{ about.data.values.title }}}
+            @end
+            <p class="text-center w-full lg:w-1/2 mx-auto text-sm mt-3" data-aos="fade-up">
+                {{ about.data.values.description }}
+            </p>
+
+            <ul
+                class="flex flex-col lg:flex-row space-y-8 lg:space-y-0 space-x-0 lg:space-x-8 mt-10 lg:mt-16"
+            >
+                @each((item, index) in about.data.values.list)
+                @!component('components/media-icon-list', {
+                    ...item,
+                    class: index % 2 === 0 ? "lg:mt-24":"",
+                    "data-aos": "fade-up"
+                })
+                @end
+            </ul>
+        </div>
+    </div>
+
+    <div class="bg-white wrapper py-16 relative z-10 pb-32">
+        <div class="inner relative">
+            @component('components/section-heading', { subtitle: about.data.board_of_directors.label, alignment: 'center' })
+                {{{ about.data.board_of_directors.title }}}
+            @end
+            <p class="text-center w-full lg:w-1/2 mx-auto text-sm mt-3" data-aos="fade-up">
+                {{ about.data.board_of_directors.description }}
+            </p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 mt-12" data-aos="fade-up">
+                @each(item in about.data.board_of_directors.person)
+                    <div class="flex flex-col items-center px-5">
+                        <div class="w-32 h-32 bg-gray-400 rounded-full mb-2 relative overflow-hidden">
+                            <img alt="{{ item.name }}" title="{{ item.name }}" src="{{ strapiMakeUrl(item.media.url) }}" class="absolute top-0 left-0 w-full h-full object-cover"/>
+                        </div>
+                        <h4 class="font-display font-bold text-primary-800">
+                            {{ item.name }}
+                        </h4>
+                        <span class="font-label text-sm mt-0.5 text-compliment-700">{{ item.title }}</span>
+                        <p class="text-xs text-center mt-2">
+                            {{ item.description }}
+                        </p>
+                    </div>
+                @end
+            </div>
+        </div>
+    </div>
+    @end
+@end

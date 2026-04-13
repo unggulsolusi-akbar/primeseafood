@@ -1,0 +1,12 @@
+<div class="rounded-full p-2 bg-primary-800 flex space-x-1">
+    @each(tab in tabs)
+        @let(active = activeTab === tab.id ? 'bg-white shadow shadow-primary-800' : 'text-white hover:bg-primary-900/50')
+        <a
+            href="{{ tab.url }}"
+            class="uppercase transition rounded-full py-2 px-5 text-sm font-label font-bold text-center {{ active }}"
+            title="{{ tab.label || tab.name }}"
+        >
+            {{ tab.label || tab.name }}
+        </a>
+    @end
+</div>

@@ -1,0 +1,92 @@
+@let([general, insight, blogs] = await Promise.all([
+    strapi('general', (client) => client.single('general').find({
+        ...(locale ? { locale } : {}),
+        populate: {
+            logo: true,
+            social_links: true,
+            nav_links: true,
+            footer_links: {
+                populate: {
+                    links: true
+                }
+            },
+            call_to_actions: true,
+            background: true
+        }
+    })),
+    strapi('insight', (client) => client.single('insight').find({
+        ...(locale ? { locale } : {}),
+    })),
+    strapi('blogs', (client) => client.collection('blogs').find({
+        ...(locale ? { locale } : {}),
+        populate: {
+            thumbnail: true
+        }
+    })),
+]))
+
+@component('layouts/main', { title: `Insights - ${general.data.brand_name}`, general, locale, currentUrl })
+    @slot('meta')
+        <meta name="description" content="{{ insight.data.title }}">
+        <meta name="author" content="{{ general.data.brand_name }}">
+        <meta name="robots" content="index, follow, max-image-preview:large">
+
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="{{ insight.data.label }}">
+        <meta property="og:description" content="{{ insight.data.title }}">
+        <meta property="og:url" content="{{ currentUrl }}">
+        <meta property="og:site_name" content="{{ general.data.brand_name }}">
+        <meta property="og:image" content="{{ strapiMakeUrl(general.data.logo.url) }}">
+
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="{{ insight.data.label }}">
+        <meta name="twitter:description" content="{{ insight.data.title }}">
+        <meta name="twitter:image" content="{{ strapiMakeUrl(general.data.logo.url) }}">
+    @end
+
+    @slot("main")
+    <div
+        class="bg-linear-to-b from-primary-800 to-primary-600 relative wrapper overflow-hidden border-b-2 border-primary-800"
+    >
+        <img
+            alt="Section Heading"
+            title="Section Heading"
+            src="{{ strapiMakeUrl(general.data.background.url) }}"
+            class="w-full h-full absolute bottom-0 left-0 object-cover object-bottom mix-blend-color-burn opacity-10"
+        />
+        <img
+            alt="{{ general.data.brand_name }}"
+            title="{{ general.data.brand_name }}"
+            src="{{ strapiMakeUrl(general.data.logo.url) }}"
+            class="w-56 h-56 lg:w-82 lg:h-82 brightness-0 opacity-10 absolute bottom-0 left-0 transform translate-y-1/4 -translate-x-1/4"
+        />
+        <div class="inner flex flex-col items-center pt-32 pb-20 relative font-medium">
+            <h1
+                class="text-label font-label text-compliment-300 font-bold mb-1 lg:mb-2 text-center"
+            >
+                {{ insight.data.label }}
+            </h1>
+            <h2 class="text-xl lg:text-3xl text-white font-display font-bold text-center">
+                {{ insight.data.title }}
+            </h2>
+        </div>
+    </div>
+    <div class="bg-gray-200 wrapper relative z-10 py-12 pt-0">
+        <div class="inner relative">
+            <div class="grid grid-cols-1 lg:grid-cols-3 grid-flow-row gap-5 mt-12">
+                @each(item in blogs.data)
+                    @component('components/blog-post-list', {
+                        img: strapiMakeUrl(item.thumbnail.url),
+                        slug: item.slug,
+                        title: item.title,
+                        category: item.category,
+                        date: moment(item.publishedAt).format('DD MMM YYYY HH:mm'),
+                    })
+                        {{ item.short_description }}
+                    @end
+                @end
+            </div>
+        </div>
+    </div>
+    @end
+@end

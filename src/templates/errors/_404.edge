@@ -1,0 +1,27 @@
+@let([general] = await Promise.all([
+    strapi('general', (client) => client.single('general').find({
+        ...(locale ? { locale } : {}),
+        populate: {
+            logo: true,
+            social_links: true,
+            nav_links: true,
+            footer_links: {
+                populate: {
+                    links: true
+                }
+            },
+            call_to_actions: true,
+            background: true
+        }
+    })),
+]))
+
+@component('layouts/main', { title: `Page Not Found - ${general.data.brand_name}`, general, currentUrl: context.url })
+    <div class="flex-1 wrapper bg-primary-600 pt-40 pb-20 relative">
+        <img src="{{ strapiMakeUrl(general.data.background.url) }}" class="w-full h-full absolute top-0 left-0 object-cover mix-blend-color-burn opacity-30"/>
+        <div class="inner flex flex-col items-center text-white relative">
+            <div class="text-7xl font-heading font-black">404</div>
+            <div class="font-display text-2xl">Page Not Found</div>
+        </div>
+    </div>
+@end

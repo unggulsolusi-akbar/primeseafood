@@ -1,0 +1,11 @@
+<li class="flex-1 flex flex-col items-center {{ $props.get('class') || "" }}" {{
+  $props
+    .except(['title', 'description', 'media'])
+    .toAttrs()
+}}>
+    <img src="{{ media?.url ? strapiMakeUrl(media.url) : "" }}" class="object-cover bg-primary-600 rounded-full w-36 h-36 flex justify-center items-center text-4xl text-gray-200 border-4 border-primary-500" alt="{{ title }}" title="{{ title }}">
+    <h4 class="font-heading font-bold text-primary-800 mt-3">{{ title }}</h4>
+    <p class="text-sm text-center">
+        {{ description }}
+    </p>
+</li>

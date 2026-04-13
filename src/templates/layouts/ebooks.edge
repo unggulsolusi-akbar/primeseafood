@@ -1,0 +1,93 @@
+@let([general, ebook, contents] = await Promise.all([
+    strapi('general', (client) => client.single('general').find({
+        ...(locale ? { locale } : {}),
+        populate: {
+            logo: true,
+            social_links: true,
+            nav_links: true,
+            footer_links: {
+                populate: {
+                    links: true
+                }
+            },
+            call_to_actions: true,
+            background: true
+        }
+    })),
+    strapi('ebook-page', (client) => client.single('ebook-page').find({
+        ...(locale ? { locale } : {}),
+    })),
+    strapi('ebooks', (client) => client.collection('ebooks').find({
+        ...(locale ? { locale } : {}),
+        populate: {
+            cover: true,
+            file: true,
+        }
+    }))
+]))
+
+@component('layouts/main', { title: `Products - ${general.data.brand_name}`, general, locale, currentUrl })
+    @slot('meta')
+        <meta name="description" content="{{ ebook.data.title }}">
+        <meta name="author" content="{{ general.data.brand_name }}">
+        <meta name="robots" content="index, follow, max-image-preview:large">
+
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="{{ ebook.data.label }}">
+        <meta property="og:description" content="{{ ebook.data.title }}">
+        <meta property="og:url" content="{{ currentUrl }}">
+        <meta property="og:site_name" content="{{ general.data.brand_name }}">
+        <meta property="og:image" content="{{ strapiMakeUrl(general.data.logo.url) }}">
+
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="{{ ebook.data.label }}">
+        <meta name="twitter:description" content="{{ ebook.data.title }}">
+        <meta name="twitter:image" content="{{ strapiMakeUrl(general.data.logo.url) }}">
+    @end
+    @slot("main")
+    <div
+        class="bg-linear-to-b from-primary-800 to-primary-600 relative wrapper overflow-hidden border-b-2 border-primary-800"
+    >
+        <img
+            alt="Section Heading"
+            title="Section Heading"
+            src="{{ strapiMakeUrl(general.data.background.url) }}"
+            class="w-full h-full absolute bottom-0 left-0 object-cover object-bottom mix-blend-color-burn opacity-10"
+        />
+        <img
+            alt="{{ general.data.brand_name }}"
+            title="{{ general.data.brand_name }}"
+            src="{{ strapiMakeUrl(general.data.logo.url) }}"
+            class="w-56 h-56 lg:w-82 lg:h-82 brightness-0 opacity-10 absolute bottom-0 left-0 transform translate-y-1/4 -translate-x-1/4"
+        />
+        <div class="inner flex flex-col items-center pt-32 pb-20 relative font-medium">
+            <h1
+                class="text-label font-label text-compliment-300 font-bold mb-1 lg:mb-2 text-center"
+            >
+                {{ ebook.data.label }}
+            </h1>
+            <h2 class="text-xl lg:text-3xl text-white font-display font-bold text-center">
+                {{ ebook.data.title }}
+            </h2>
+        </div>
+    </div>
+
+    <div class="wrapper bg-gray-200 pt-10 pb-20">
+        <div class="inner grid grid-cols-2 lg:grid-cols-6 gap-8">
+            @each(item in contents.data)
+            <div class="bg-white border-2 border-white hover:border-primary-800 hover:shadow-lg transition rounded-md overflow-hidden cursor-pointer relative">
+                <div class="bg-gray-300 relative" style="padding-bottom: 133%;">
+                    <img alt="{{ item.title }}" title="{{ item.title }}" src="{{ strapiMakeUrl(item.cover.url) }}" class="absolute top-0 left-0 w-full h-full object-cover" />
+                </div>
+                <h3 class="h-full bg-linear-to-b from-transparent to-black absolute bottom-0 left-0 right-0 text-xs text-white flex justify-center items-end p-3 line-clamp-2">
+                    {{ item.title }}
+                </h3>
+                <a title="{{ item.title }}" href="{{ strapiMakeUrl(item.file.url) }}" class="absolute top-0 left-0 w-full h-full flex justify-center items-center text-white text-4xl opacity-0 hover:opacity-50 transition">
+                    <iconify-icon icon="streamline-plump:download-box-2-remix"></iconify-icon>
+                </a>
+            </div>
+            @end
+        </div>
+    </div>
+    @end
+@end

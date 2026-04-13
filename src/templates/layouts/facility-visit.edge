@@ -1,0 +1,121 @@
+@let([general, facility] = await Promise.all([
+    strapi('general', (client) => client.single('general').find({
+        ...(locale ? { locale } : {}),
+        populate: {
+            logo: true,
+            social_links: true,
+            nav_links: true,
+            footer_links: {
+                populate: {
+                    links: true
+                }
+            },
+            call_to_actions: true,
+            background: true
+        }
+    })),
+    strapi('facility-visit', (client) => client.single('facility-visit').find({
+        ...(locale ? { locale } : {}),
+        populate: {
+            list: true,
+            form_label: true,
+        }
+    })),
+]))
+
+@let(formLabel = facility.data.form_label.reduce((carr, item) => {
+    carr[item.key] = item.value;
+
+    return carr;
+}, {}))
+
+@component('layouts/main', {
+    title: `Facility Visit - ${general.data.brand_name}`,
+    general,
+    locale,
+    currentUrl
+})
+    @slot('meta')
+        <meta name="description" content="{{ facility.data.description.split('.')[0] }}">
+        <meta name="author" content="{{ general.data.brand_name }}">
+        <meta name="robots" content="index, follow, max-image-preview:large">
+
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="{{ facility.data.form_title }}">
+        <meta property="og:description" content="{{ facility.data.description.split('.')[0] }}">
+        <meta property="og:url" content="{{ currentUrl }}">
+        <meta property="og:site_name" content="{{ general.data.brand_name }}">
+        <meta property="og:image" content="{{ strapiMakeUrl(general.data.logo.url) }}">
+
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="{{ facility.data.form_title }}">
+        <meta name="twitter:description" content="{{ facility.data.description.split('.')[0] }}">
+        <meta name="twitter:image" content="{{ strapiMakeUrl(general.data.logo.url) }}">
+    @end
+
+    @slot("main")
+    <div
+        class="bg-linear-to-b from-primary-800 to-primary-600 relative wrapper min-h-18 border-b-2 border-primary-800 overflow-hidden"
+    >
+        <img
+            alt="Section Heading"
+            title="Section Heading"
+            src="{{ strapiMakeUrl(general.data.background.url) }}"
+            class="w-full h-full absolute bottom-0 left-0 object-cover object-bottom mix-blend-color-burn opacity-10"
+        />
+        <img
+            alt="{{ general.data.brand_name }}"
+            title="{{ general.data.brand_name }}"
+            src="{{ strapiMakeUrl(general.data.logo.url) }}"
+            class="w-56 h-56 lg:w-82 lg:h-82 brightness-0 opacity-10 absolute bottom-0 left-0 transform translate-y-1/4 -translate-x-1/4"
+        />
+    </div>
+
+    <div class="wrapper bg-gray-200 py-20">
+        <div class="inner flex flex-col lg:flex-row space-y-10 lg:space-y-0 space-x-0 lg:space-x-12 items-stretch lg:items-center">
+            <div class="w-full lg:w-1/2 flex flex-col items-start">
+                <div
+                    class="flex justify-center items-center space-x-1.5 py-2 px-3 bg-slate-300 rounded-full border border-slate-400"
+                >
+                    <span class="rounded-full overflow-hidden flex justify-center items-center">
+                        <iconify-icon icon="ri:building-line">
+                        </iconify-icon>
+                    </span>
+                    <span class="text-[10px] lg:text-xs font-label font-bold text-gray-800">
+                        {{ facility.data.label }}
+                    </span>
+                </div>
+                <h1 class="text-3xl font-display font-bold text-primary-800 mt-5">
+                    {{ facility.data.title }}
+                </h1>
+                <p class="mt-6">
+                    {{ facility.data.description }}
+                </p>
+                <ul class="mt-8 flex flex-col space-y-3">
+                    @each((item, index) in facility.data.list)
+                        @!numberedListDark({
+                            number: index + 1,
+                            title: item.title,
+                            description: item.description
+                        })
+                    @end
+                </ul>
+            </div>
+            <div class="flex-1 bg-white rounded-xl p-8 shadow-lg">
+                <h2 class="font-bold font-display text-xl text-primary-800 mb-8">
+                    {{{ facility.data.form_title }}}
+                </h2>
+                <form class="flex flex-col" x-data @submit="$store.whatsappForm.submit($event, '{{ general.data.whatsapp }}', `{{ facility.data.wa_text }}`)">
+                    @!textInput({ label: formLabel.fullname, name: 'fullname', icon: 'lucide:user-round' })
+                    @!textInput({ label: formLabel.company_name, name: 'company_name', icon: 'lucide:building-2' })
+                    @!textInput({ label: formLabel.corporate_email, name: 'corporate_email', icon: 'lucide:mail' })
+                    @!textInput({ label: formLabel.preferred_date, name: 'preferred_date', icon: 'lucide:calendar-fold', type: 'date' })
+                    <button type="submit" class="py-3 px-5 text-center bg-primary-800 rounded-md text-sm font-label font-bold text-white mt-5">
+                        Submit Request
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    @end
+@end

@@ -1,0 +1,10 @@
+<li class="w-full lg:w-auto">
+    <a 
+        {{
+            $props.merge({ class: ['text-base lg:text-xs font-heading block py-3 lg:py-2 px-4 rounded-none lg:rounded-full transition w-full border-b lg:border-none border-gray-200'] }).toAttrs()
+        }}
+        :class="{'lg:text-white lg:hover:text-compliment-200 lg:hover:bg-primary-900/30': !$store.scroll.scrolled,'lg:text-gray-800 lg:hover:text-primary-600': $store.scroll.scrolled}"
+    >
+        {{{ await $slots.main() }}}
+    </a>
+</li>

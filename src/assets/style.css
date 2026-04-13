@@ -1,0 +1,49 @@
+@import "tailwindcss";
+@import "aos/dist/aos.css";
+@import "pannellum/build/pannellum.css";
+@import 'swiper/css';
+@plugin "@tailwindcss/typography";
+
+@theme {
+  /* Font */
+  --font-display: "Playfair Display", serif;
+  --font-heading: "Montserrat", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-label: "Nunito", sans-serif;
+
+  /* Color */
+  --color-primary-100: #cdeaf4;
+  --color-primary-200: #9bd5e9;
+  --color-primary-300: #68c0dd;
+  --color-primary-400: #36abd2;
+  --color-primary-500: #0496c7;
+  --color-primary-600: #03789f;
+  --color-primary-700: #025a77;
+  --color-primary-800: #023c50;
+  --color-primary-900: #011e28;
+  --color-compliment-100: #f4dfcd;
+  --color-compliment-200: #e9bf9b;
+  --color-compliment-300: #dd9e68;
+  --color-compliment-400: #d27e36;
+  --color-compliment-500: #c75e04;
+  --color-compliment-600: #9f4b03;
+  --color-compliment-700: #773802;
+  --color-compliment-800: #502602;
+  --color-compliment-900: #281301;
+}
+
+.wrapper {
+  @apply flex justify-center px-5 lg:px-20;
+}
+
+.wrapper .inner {
+  @apply w-full md:w-[46rem] lg:w-[62rem] xl:w-[78rem];
+}
+
+.heading-dark span {
+  @apply text-compliment-300;
+}
+
+.heading-white span {
+  @apply text-primary-600;
+}

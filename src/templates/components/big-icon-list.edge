@@ -1,0 +1,9 @@
+<li class="flex-1 flex flex-col items-center {{ $props.get('class') || "" }}">
+    <span class="bg-primary-600 rounded-full w-16 h-16 flex justify-center items-center text-4xl text-gray-200 border-4 border-primary-500">
+        <iconify-icon icon="{{ icon }}"></iconify-icon>
+    </span>
+    <h4 class="font-heading font-bold text-primary-800 mt-3">{{ title }}</h4>
+    <p class="text-sm text-center">
+        {{ description }}
+    </p>
+</li>

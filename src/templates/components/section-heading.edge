@@ -1,0 +1,6 @@
+<div class="flex flex-col {{ alignment === 'center' ? 'items-center' : '' }} {{ $props.get('class') || '' }}">
+    <span data-aos="fade-up" class="text-compliment-300 font-label font-bold text-sm lg:text-base {{ alignment === 'center' ? 'text-center' : '' }}">{{ subtitle }}</span>
+    <h3 data-aos="fade-up" data-aos-delay="250" class="font-display font-bold text-2xl lg:text-3xl tracking-wide mt-1 text-gray-800 heading-white {{ alignment === 'center' ? 'text-center' : '' }}">
+        {{{ await $slots.main() }}}
+    </h3>
+</div>

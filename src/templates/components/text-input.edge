@@ -1,0 +1,15 @@
+<div class="mb-5 flex flex-col">
+    <label class="font-label mb-1">{{ label }}</label>
+    <div class="relative flex">
+        <input
+            name="{{ name }}"
+            type="{{ type || 'text' }}"
+            class="px-3 bg-slate-100 h-10 rounded-md border border-slate-300 flex-1 {{ icon ? 'pl-10' : '' }}"
+        />
+        @if(icon)
+            <span class="absolute top-0 left-0 w-10 h-full flex justify-center items-center pointer-events-none">
+                <iconify-icon icon="{{ icon }}" />
+            </span>
+        @end
+    </div>
+</div>
