@@ -1,35 +1,15 @@
 import { strapi, type StrapiClient } from "@strapi/client";
-import { createClient } from "redis";
 
 const strapiClient = strapi({
   baseURL: process.env.STRAPI_BASE_URL!,
   auth: process.env.STRAPI_API_TOKEN!,
 });
 
-const redisClient = createClient({
-  url: "redis://127.0.0.1:6379",
-});
-
 const strapiLib = async <T>(
-  key: string,
+  _key: string,
   callback: (client: StrapiClient) => Promise<T>,
 ) => {
-  const lowerKey = key.toLowerCase();
-  const cached = await redisClient.get(lowerKey);
-
-  if (!cached) {
-    const value = await callback(strapiClient);
-
-    await redisClient.set(lowerKey, JSON.stringify(value));
-
-    return value;
-  }
-
-  callback(strapiClient)
-    .then((data) => redisClient.set(lowerKey, JSON.stringify(data)))
-    .catch(() => {});
-
-  return JSON.parse(cached);
+  return callback(strapiClient);
 };
 
 const isImageFile = (filePath: string): boolean => {
@@ -71,5 +51,5 @@ export const strapiMakeUrl = (str: string) => {
 };
 
 export default Object.assign(strapiLib, {
-  connect: () => redisClient.connect(),
+  connect: () => Promise.resolve(),
 });
